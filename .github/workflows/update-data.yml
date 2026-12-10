@@ -11,12 +11,18 @@ on:
         required: true
         type: string
         default: "master"
-     
+      run-audit:
+        description: "Audit the data PR (cloud routine of zhukovsd/interview-prep-audit; merge does not wait for it)"
+        required: false
+        type: boolean
+        default: true
+
 jobs:
   update-data-files:
     runs-on: ubuntu-latest
     permissions:
       packages: read
+      pull-requests: read
 
     env:
       LOG_LEVEL: INFO
@@ -26,6 +32,10 @@ jobs:
       CREATE_PULL_REQUEST: true
     
     steps:
+    - name: Note the start time
+      id: start
+      run: echo "time=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
     - name: Checkout repo
       uses: actions/checkout@v4
 
@@ -61,3 +71,41 @@ jobs:
           -v "./data-generator-config.toml:$GENERATOR_CONFIG_PATH" \
           -v "./service-account-key.json:$GOOGLE_APPLICATION_CREDENTIALS" \
           ghcr.io/${{ inputs.data-generator-repo }}:${{ inputs.data-generator-branch }}
+
+    # Audit of the data PR: find the PR this run opened and start the cloud routine.
+    # Never fails the job and nothing waits for it; the routine comments on the PR
+    # with a link to the audit when it is done.
+    - name: Find the data PR opened by this run
+      id: pr
+      if: inputs.run-audit
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SINCE: ${{ steps.start.outputs.time }}
+      run: |
+        n=$(gh pr list -R "$GITHUB_REPOSITORY" --state open --base master \
+              --json number,headRefName,createdAt \
+              -q "[.[] | select(.headRefName | startswith(\"data-update-\")) | select(.createdAt >= \"$SINCE\")]
+                  | sort_by(.createdAt) | last | .number // empty")
+        if [ -z "$n" ]; then echo "No data PR was opened by this run: nothing to audit."; fi
+        echo "number=$n" >> "$GITHUB_OUTPUT"
+
+    - name: Start the audit
+      if: inputs.run-audit && steps.pr.outputs.number != ''
+      continue-on-error: true
+      env:
+        ROUTINE_URL: ${{ vars.CLAUDE_ROUTINE_URL }}
+        ROUTINE_TOKEN: ${{ secrets.CLAUDE_ROUTINE_TOKEN }}
+        TEXT: ${{ github.event.repository.name }} PR ${{ steps.pr.outputs.number }}
+      run: |
+        if [ -z "$ROUTINE_URL" ] || [ -z "$ROUTINE_TOKEN" ]; then
+          echo "::warning::CLAUDE_ROUTINE_URL or CLAUDE_ROUTINE_TOKEN is not set: audit not started"
+          exit 0
+        fi
+        curl -fsS -X POST "$ROUTINE_URL" \
+          -H "Authorization: Bearer $ROUTINE_TOKEN" \
+          -H "anthropic-version: 2023-06-01" \
+          -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+          -H "Content-Type: application/json" \
+          --data "$(jq -n --arg text "$TEXT" '{text: $text}')" > /dev/null
+        echo "Audit started for $TEXT"
