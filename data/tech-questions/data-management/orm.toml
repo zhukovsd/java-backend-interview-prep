@@ -6,7 +6,7 @@
 [[questions]]
   id = 1
   question = "Что такое Hibernate, JPA, JDBC, ORM?"
-  answer = " **ORM (Object-Relational Mapping)** - концепция преобразования сущностей реляционной базы данных в объекты и обратно (применительно к объектно-ориентированным языкам программирования)\n  **JPA (Java Persistence API)** - спецификация, описывающая концепцию ORM для Java\n  **Hibernate** - одна из реализаций JPA\n  **JDBC (Java DataBase Connectivity)** - стандарт взаимодействия Java-приложения и базы данных\n"
+  answer = " **ORM (Object-Relational Mapping)** - концепция преобразования сущностей реляционной базы данных в объекты и обратно (применительно к объектно-ориентированным языкам программирования)\n  **JPA (ранее Java Persistence API, сейчас Jakarta Persistence)** - спецификация, описывающая концепцию ORM для Java\n  **Hibernate** - одна из реализаций JPA\n  **JDBC (Java DataBase Connectivity)** - стандарт взаимодействия Java-приложения и базы данных\n"
   popularity = 7.31
 
 [[questions]]
