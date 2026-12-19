@@ -1,0 +1,45 @@
+# Builds the site on every pull request, without deploying it, so that a broken page
+# shows up before the merge and not when the deploy fails. Build steps as in hugo.yaml.
+name: Hugo build check
+
+on:
+  pull_request:
+    branches: ["master"]
+
+permissions:
+  contents: read
+
+# A new push to the pull request makes the running check obsolete
+concurrency:
+  group: hugo-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install Hugo CLI (same version as the deploy)
+        run: |
+          version=$(sed -nE 's/^ *HUGO_VERSION: *"?([0-9.]+)"? *$/\1/p' .github/workflows/hugo.yaml)
+          if [ -z "$version" ]; then
+            echo "::error::HUGO_VERSION not found in .github/workflows/hugo.yaml"
+            exit 1
+          fi
+          wget -nv -O "$RUNNER_TEMP/hugo.deb" "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_extended_${version}_linux-amd64.deb"
+          sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
+      - name: Install Dart Sass
+        run: sudo snap install dart-sass
+      - name: Build with Hugo
+        env:
+          HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
+          HUGO_ENVIRONMENT: production
+        run: hugo --minify
