@@ -12,7 +12,7 @@
 [[questions]]
   id = 2
   question = "Что такое Error и Exception?"
-  answer = "Exception - это исключения выполнения программы\nError - ошибки JVM, программисту не стоит обрабатывать их через try-catch"
+  answer = "Оба наследуются от `Throwable`.\nException - это исключения выполнения программы, которые приложение может обработать. Делятся на проверяемые (наследники `Exception`) и непроверяемые (наследники `RuntimeException`)\nError - ошибки JVM (`OutOfMemoryError`, `StackOverflowError`), программисту не стоит обрабатывать их через try-catch"
   popularity = 4.39
 
 [[questions]]
@@ -30,7 +30,7 @@
 [[questions]]
   id = 5
   question = "Как создать собственное («пользовательское») исключение?"
-  answer = "Наследоваться от RuntimeException (рекомендуется, но можно и от Exception), переопределить методы при необходимости"
+  answer = "Наследоваться от RuntimeException (рекомендуется, но можно и от Exception, тогда исключение будет проверяемым) и добавить конструкторы, передающие сообщение и причину в `super`\n```java\npublic class UserNotFoundException extends RuntimeException {\n    public UserNotFoundException(String message) {\n        super(message);\n    }\n\n    public UserNotFoundException(String message, Throwable cause) {\n        super(message, cause);\n    }\n}\n```"
   popularity = 3.51
 
 [[questions]]
@@ -42,7 +42,7 @@
 [[questions]]
   id = 7
   question = "Возможно ли использование блока try-finally (без catch)?"
-  answer = "Да, в таком случае после `try` выполнится `finally`"
+  answer = "Да, в таком случае после `try` выполнится `finally`, даже если в `try` было выброшено исключение. Само исключение не перехватывается и после `finally` летит дальше. Так освобождают ресурсы; для `AutoCloseable` удобнее try-with-resources"
   popularity = 0.58
 
 [[questions]]

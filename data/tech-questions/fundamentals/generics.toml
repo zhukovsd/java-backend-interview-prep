@@ -30,7 +30,7 @@
 [[questions]]
   id = 5
   question = "Расскажите про класс Optional"
-  answer = "Optional - класс-обертка. Он помогает избежать ошибок, связанных с null\n\n**Что делает `Optional.flatMap()`?**\n`Optional.flatMap()` используется для работы с вложенными объектами `Optional`, помогая избежать двойной обёртки, т.е. убирает вложенность: превращает  `Optional<Optional<T>>` в `Optional<T>`\n```java\nOptional<String> getNestedValue(Optional<Optional<String>> nestedOpt) {\n    return nestedOpt.flatMap(opt -> opt);\n}\n```\nИспользовать `map`, если функция возвращает нужный вам объект, или `flatMap`, если функция возвращает `Optional` объект\n"
+  answer = "Optional - класс-обертка. Он помогает избежать ошибок, связанных с null\n\nOptional задуман как тип возвращаемого значения метода, у которого результата может не быть. Для полей и параметров его не используют (он, например, не `Serializable`)\n\n**`orElse` vs `orElseGet`**: аргумент `orElse(value)` вычисляется всегда, даже если значение есть; `orElseGet(supplier)` вызывает supplier, только если Optional пуст. Для дорогих вычислений - `orElseGet`\n\n**Что делает `Optional.flatMap()`?**\n`Optional.flatMap()` используется для работы с вложенными объектами `Optional`, помогая избежать двойной обёртки, т.е. убирает вложенность: превращает  `Optional<Optional<T>>` в `Optional<T>`\n```java\nOptional<String> getNestedValue(Optional<Optional<String>> nestedOpt) {\n    return nestedOpt.flatMap(opt -> opt);\n}\n```\nИспользовать `map`, если функция возвращает нужный вам объект, или `flatMap`, если функция возвращает `Optional` объект"
   popularity = 4.09
 
 [[questions]]
