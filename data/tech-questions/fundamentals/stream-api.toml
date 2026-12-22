@@ -12,13 +12,13 @@
 [[questions]]
   id = 2
   question = "Почему Stream называют ленивым?"
-  answer = "Потому что обработка не начнётся до вызова терминального метода"
+  answer = "Потому что промежуточные методы (`filter()`, `map()`, `sorted()` и т. д.) ничего не вычисляют: они только описывают конвейер. Обработка начинается при вызове терминального метода (`collect()`, `forEach()`, `findFirst()` и т. д.), а без него не выполняется вовсе.\n\nЭлементы проходят весь конвейер по одному, а не шаг за шагом по всей коллекции. Поэтому короткозамыкающие методы (`findFirst()`, `anyMatch()`, `limit()`) обрабатывают только нужные элементы, и можно работать с бесконечными стримами:\n\n```java\nStream.of(\"a\", \"bb\", \"ccc\", \"dddd\")\n        .filter(s -> {\n            System.out.println(\"filter \" + s);\n            return s.length() > 1;\n        })\n        .findFirst(); // выведет только \"filter a\" и \"filter bb\"\n```"
   popularity = 2.05
 
 [[questions]]
   id = 3
   question = "Какие существуют способы создания Stream?"
-  answer = "- Из коллекции (интерфейс Collection) - `collection.stream()`\n- Пустой стрим - `Stream.empty()`\n- Из массива - `Arrays.stream(array)`\n- Из указанных элементов напрямую - `Stream.of(1, 2, 3)`\n- Из строки - `“some_string”.chars()`\n- Конкатенацией двух стримов"
+  answer = "- Из коллекции (интерфейс Collection) - `collection.stream()`\n- Пустой стрим - `Stream.empty()`\n- Из массива - `Arrays.stream(array)`\n- Из указанных элементов напрямую - `Stream.of(1, 2, 3)`\n- Из одного элемента, который может быть `null`, - `Stream.ofNullable(value)` (Java 9): пустой стрим, если `value == null`\n- Из строки - `\"some_string\".chars()` (возвращает `IntStream` с кодами символов)\n- Из диапазона чисел - `IntStream.range(0, 10)`, `IntStream.rangeClosed(1, 10)`\n- Бесконечный по правилу - `Stream.iterate(1, x -> x * 2)`; с условием окончания - `Stream.iterate(1, x -> x < 100, x -> x * 2)` (Java 9)\n- Бесконечный из генератора - `Stream.generate(Math::random)`, обычно вместе с `limit()`\n- Из строк файла - `Files.lines(path)`; стрим держит файл открытым, поэтому его закрывают через try-with-resources\n- Через билдер - `Stream.<String>builder().add(\"a\").add(\"b\").build()`\n- Конкатенацией двух стримов - `Stream.concat(stream1, stream2)`"
   popularity = 0.29
 
 [[questions]]

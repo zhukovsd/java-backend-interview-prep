@@ -72,7 +72,7 @@
 [[questions]]
   id = 12
   question = "TreeMap - сложность операций"
-  answer = "О(log n), т.к каждый шаг прохода отметает половину."
+  answer = "`TreeMap` построен на красно-чёрном дереве. Дерево сбалансировано, его высота — `O(log n)`, поэтому основные операции имеют гарантированную сложность `O(log n)`:\n\n- `get()`, `put()`, `remove()`, `containsKey()`;\n- навигационные методы (в документации не оговорено, но в реализации это тоже проход по высоте дерева) `firstKey()`, `lastKey()`, `floorKey()`, `ceilingKey()`, `higherKey()`, `lowerKey()`.\n\nОбход всех элементов по порядку — `O(n)`. Для сравнения: в `HashMap` эти операции в среднем `O(1)`, но ключи не упорядочены."
   popularity = 1.46
 
 [[questions]]
@@ -138,7 +138,7 @@
 [[questions]]
   id = 23
   question = "Как HashSet связан с HashMap?"
-  answer = "HashSet использует HashMap для хранения элементов"
+  answer = "`HashSet` внутри хранит элементы в `HashMap`: элемент множества становится ключом, а значением для всех ключей служит один общий объект-заглушка (`PRESENT`). Например, `add(e)` вызывает `map.put(e, PRESENT)` и возвращает `true`, если такого ключа ещё не было.\n\nОтсюда свойства `HashSet`: элементы уникальны по `hashCode()` и `equals()`, допускается один `null`, порядок не гарантируется, а `add()`, `remove()` и `contains()` в среднем работают за `O(1)`.\n\nАналогично `LinkedHashSet` использует `LinkedHashMap`, а `TreeSet` — `TreeMap`."
   popularity = 0.88
 
 [[questions]]
@@ -186,7 +186,7 @@
 [[questions]]
   id = 31
   question = "Назовите главные реализации Queue"
-  answer = "1. PriorityQueue\n2. LinkedList (через Deque)\n3. ArrayDeque (через Deque)"
+  answer = "Однопоточные:\n1. `LinkedList` (через `Deque`) — очередь на связном списке, допускает `null`\n2. `ArrayDeque` (через `Deque`) — очередь на циклическом массиве, обычно быстрее `LinkedList`, `null` не допускает\n3. `PriorityQueue` — выдаёт элементы в порядке приоритета (естественный порядок или `Comparator`), построена на двоичной куче\n\nПотокобезопасные:\n4. `ConcurrentLinkedQueue` — неблокирующая очередь на связном списке\n\nРеализации `BlockingQueue` (методы `put()` и `take()` ждут, пока в очереди появится место или элемент; используются в паттерне producer-consumer и в пулах потоков):\n5. `ArrayBlockingQueue` — ограниченная, на массиве\n6. `LinkedBlockingQueue` — на связном списке, ёмкость можно ограничить (по умолчанию `Integer.MAX_VALUE`)\n7. `PriorityBlockingQueue` — неограниченная, с приоритетом\n8. `DelayQueue` — элемент можно забрать только после истечения его задержки\n9. `SynchronousQueue` — без ёмкости: каждая вставка ждёт, пока другой поток заберёт элемент\n10. `LinkedTransferQueue` — реализует `TransferQueue`: производитель может дождаться, пока элемент заберут"
   popularity = 0.29
 
 [[questions]]
@@ -198,7 +198,7 @@
 [[questions]]
   id = 33
   question = "Назовите главные реализации Deque"
-  answer = "1. LinkedList\n2. ArrayDeque"
+  answer = "1. `ArrayDeque` — на циклическом массиве; рекомендуемая замена `Stack`: как стек обычно быстрее `Stack`, как очередь — быстрее `LinkedList`. `null` не допускает\n2. `LinkedList` — на двусвязном списке, реализует также `List`, допускает `null`\n3. `ConcurrentLinkedDeque` — потокобезопасная неблокирующая\n4. `LinkedBlockingDeque` — потокобезопасная блокирующая (реализует `BlockingDeque`), ёмкость можно ограничить"
   popularity = 0.0
 
 [[questions]]
