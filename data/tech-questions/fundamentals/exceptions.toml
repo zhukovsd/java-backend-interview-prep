@@ -12,7 +12,7 @@
 [[questions]]
   id = 2
   question = "Что такое Error и Exception?"
-  answer = "Оба наследуются от `Throwable`.\nException - это исключения выполнения программы, которые приложение может обработать. Делятся на проверяемые (наследники `Exception`) и непроверяемые (наследники `RuntimeException`)\nError - ошибки JVM (`OutOfMemoryError`, `StackOverflowError`), программисту не стоит обрабатывать их через try-catch"
+  answer = "Оба наследуются от `Throwable`.\nException - это исключения выполнения программы, которые приложение может обработать. Делятся на проверяемые (`Exception` и его наследники, кроме `RuntimeException`) и непроверяемые (`RuntimeException` и его наследники)\nError - ошибки JVM (`OutOfMemoryError`, `StackOverflowError`), программисту не стоит обрабатывать их через try-catch"
   popularity = 4.39
 
 [[questions]]
